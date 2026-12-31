@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import { questions } from '../data/questions';
+const meta = Object.fromEntries(questions.map((q) => [q.id, { topic: q.topic, domain: q.domain, approach: q.approach }]));
+---
+<Base title="学習履歴｜つまずきから学ぶプロマネ問題集" description="解いた問題数と正答率（全体・分野別）、間違えた問題とブックマークの一覧です。記録はブラウザ内にだけ保存されます。">
+  <div class="card">
+    <h2>学習履歴</h2>
+    <p class="meta">記録はこのブラウザ内（localStorage）にだけ保存され、サーバーには送られません。ブラウザのデータを消すと記録も消えます。</p>
+    <div id="history-summary"><p>読み込み中…</p></div>
+    <h3>分野別</h3>
+    <div id="history-domains"></div>
+    <h3>間違えた問題（直近の回答）</h3>
+    <div id="history-wrong"></div>
+    <h3>ブックマーク</h3>
+    <div id="history-bookmarks"></div>
+    <p>
+      <a class="btn primary" href="/quiz/">出題モードを選ぶ</a>
+      <button type="button" class="btn" id="clear-history">学習履歴を消す</button>
+      <button type="button" class="btn" id="clear-bookmarks">ブックマークをすべて外す</button>
+    </p>
+  </div>
+  <script define:vars={{ meta }}>
+    const HISTORY_KEY = 'promane-quiz-history-v1';
+    const BOOKMARK_KEY = 'promane-quiz-bookmarks-v1';
+    const readList = (key) => { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+    const pct = (ok, total) => total ? `${Math.round((ok / total) * 100)}%` : '—';
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function render() {
+      const history = readList(HISTORY_KEY).filter((h) => h && meta[h.id]);
+      const bookmarks = readList(BOOKMARK_KEY).filter((id) => meta[id]);
+      const total = history.length;
+      const ok = history.filter((h) => h.correct).length;
+      const unique = new Set(history.map((h) => h.id)).size;
+      document.getElementById('history-summary').innerHTML = total
+        ? `<p>解いた回数：<strong>${total}回</strong>（${unique}問）　正解：<strong>${ok}回</strong>　正答率：<strong>${pct(ok, total)}</strong></p>`
+        : '<p>まだ記録がありません。問題を解くと、ここに正答率が表示されます。</p>';
+      const domains = ['人々', 'プロセス', 'ビジネス環境'];
+      const rows = domains.map((d) => {
+        const inDomain = history.filter((h) => (h.domain || meta[h.id].domain) === d);
+        const dOk = inDomain.filter((h) => h.correct).length;
+        return `<tr><td>${d}</td><td>${inDomain.length ? `${dOk}／${inDomain.length}回` : '—'}</td><td>${pct(dOk, inDomain.length)}</td></tr>`;
+      }).join('');
+      document.getElementById('history-domains').innerHTML = `<table><thead><tr><th>分野</th><th>正解</th><th>正答率</th></tr></thead><tbody>${rows}</tbody></table>`;
+      const latest = new Map();
+      history.forEach((h) => latest.set(h.id, h));
+      const wrong = [...latest.values()].filter((h) => !h.correct);
+      document.getElementById('history-wrong').innerHTML = wrong.length
+        ? `<ul>${wrong.map((h) => `<li><a href="/questions/${h.id}/">${h.id}　${esc(meta[h.id].topic)}</a> <span class="meta">（${esc(meta[h.id].domain)}）</span></li>`).join('')}</ul><a class="btn" href="/quiz/?mode=review">間違えた問題を復習する（${wrong.length}問）</a>`
+        : '<p>ありません。</p>';
+      document.getElementById('history-bookmarks').innerHTML = bookmarks.length
+        ? `<ul>${bookmarks.map((id) => `<li><a href="/questions/${id}/">${id}　${esc(meta[id].topic)}</a> <span class="meta">（${esc(meta[id].domain)}）</span></li>`).join('')}</ul><a class="btn" href="/quiz/?mode=bookmarks">ブックマークを出題する（${bookmarks.length}問）</a>`
+        : '<p>まだありません。問題ページやクイズの「ブックマークする」から追加できます。</p>';
+    }
+    document.getElementById('clear-history').addEventListener('click', () => {
+      if (confirm('学習履歴をすべて消しますか？')) { try { localStorage.removeItem(HISTORY_KEY); } catch {} render(); }
+    });
+    document.getElementById('clear-bookmarks').addEventListener('click', () => {
+      if (confirm('ブックマークをすべて外しますか？')) { try { localStorage.removeItem(BOOKMARK_KEY); } catch {} render(); }
+    });
+    render();
+  </script>
+</Base>

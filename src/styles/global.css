@@ -17,3 +17,9 @@ a{color:var(--accent)}
 .qid{font-weight:700}
 .topic{font-size:1.15rem;margin:4px 0}
 [hidden]{display:none!important}
+
+.mode-grid{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:560px){.mode-grid{grid-template-columns:1fr 1fr;column-gap:12px}}
+.mode-btn{text-align:center;text-decoration:none;color:var(--ink)}
+.bookmark-btn{width:auto;padding:8px 14px;font-size:.9rem}
+.bookmark-btn.bookmarked{border-color:var(--accent);background:#fff7ed;font-weight:700}

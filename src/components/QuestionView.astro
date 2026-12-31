@@ -5,8 +5,9 @@ const { q, progress, nextHref, nextLabel } = Astro.props;
 const keys = Object.keys(q.choices);
 const labels = ['A','B','C','D'];
 ---
-<section class="card question" data-question={q.id} data-answer={JSON.stringify(q.answer)}>
-  <p class="meta">{progress && <>{progress}　</>}<span class="qid">{q.id}</span>　{q.domain}・{q.approach}・難易度：{q.difficulty}</p>
+<section class="card question" data-question={q.id} data-domain={q.domain} data-approach={q.approach} data-answer={JSON.stringify(q.answer)}>
+  <p class="meta">{progress && <span class="progress">{progress}　</span>}<span class="qid">{q.id}</span>　{q.domain}・{q.approach}・難易度：{q.difficulty}</p>
+  <button type="button" class="btn bookmark-btn" aria-pressed="false">☆ ブックマークする</button>
   <h2 class="topic">{q.topic}</h2>
   <p>{q.stem}</p>
   {q.table && (
@@ -46,6 +47,24 @@ const labels = ['A','B','C','D'];
 <script>
   document.querySelectorAll<HTMLElement>('.question:not([data-ready])').forEach((section) => {
     section.dataset.ready = '1';
+    const HISTORY_KEY = 'promane-quiz-history-v1';
+    const BOOKMARK_KEY = 'promane-quiz-bookmarks-v1';
+    const readList = (key: string): any[] => { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+    const bookmarkBtn = section.querySelector<HTMLButtonElement>('.bookmark-btn')!;
+    const renderBookmark = () => {
+      const on = readList(BOOKMARK_KEY).includes(section.dataset.question);
+      bookmarkBtn.textContent = on ? '★ ブックマーク済み（押すと外す）' : '☆ ブックマークする';
+      bookmarkBtn.setAttribute('aria-pressed', String(on));
+      bookmarkBtn.classList.toggle('bookmarked', on);
+    };
+    bookmarkBtn.addEventListener('click', () => {
+      const list = readList(BOOKMARK_KEY);
+      const id = section.dataset.question!;
+      const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+      try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(next)); } catch {}
+      renderBookmark();
+    });
+    renderBookmark();
     const answer: string[] = JSON.parse(section.dataset.answer || '[]');
     const container = section.querySelector('.choices')!;
     const buttons = [...container.querySelectorAll<HTMLButtonElement>('.choice')];
@@ -85,6 +104,11 @@ const labels = ['A','B','C','D'];
         ? `正解です。正解は ${correctText} です。`
         : `残念、不正解です。正解は ${correctText} です。`;
       section.querySelector<HTMLElement>('.feedback')!.hidden = false;
+      try {
+        const history = readList(HISTORY_KEY);
+        history.push({ id: section.dataset.question, correct, at: new Date().toISOString(), domain: section.dataset.domain, approach: section.dataset.approach });
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-1000)));
+      } catch {}
       section.dispatchEvent(new CustomEvent('question-answered', { bubbles: true, detail: { id: section.dataset.question, correct } }));
     }));
   });
