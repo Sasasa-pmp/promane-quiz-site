@@ -78,7 +78,7 @@ const labels = ['A','B','C','D'];
       });
       const correctText = answer.map((k) => {
         const btn = buttons.find((x) => x.dataset.key === k)!;
-        return `${labelOf.get(k)}「${btn.querySelector('.choice-text')!.textContent}」`;
+        return `${labelOf.get(k)}『${btn.querySelector('.choice-text')!.textContent}』`;
       }).join('、');
       const verdict = section.querySelector('.verdict')!;
       verdict.textContent = correct
