@@ -1,0 +1,91 @@
+---
+import type { Question } from '../data/questions';
+interface Props { q: Question; progress?: string; nextHref?: string; nextLabel?: string; }
+const { q, progress, nextHref, nextLabel } = Astro.props;
+const keys = Object.keys(q.choices);
+const labels = ['A','B','C','D'];
+---
+<section class="card question" data-question={q.id} data-answer={JSON.stringify(q.answer)}>
+  <p class="meta">{progress && <>{progress}　</>}<span class="qid">{q.id}</span>　{q.domain}・{q.approach}・難易度：{q.difficulty}</p>
+  <h2 class="topic">{q.topic}</h2>
+  <p>{q.stem}</p>
+  {q.table && (
+    <table><thead><tr>{q.table.headers.map(h => <th>{h}</th>)}</tr></thead>
+    <tbody>{q.table.rows.map(r => <tr>{r.map(c => <td>{c}</td>)}</tr>)}</tbody></table>
+  )}
+  <div class="choices">
+    {keys.map((k, i) => (
+      <button type="button" class="btn choice" data-key={k}><span class="choice-label">{labels[i]}</span>. <span class="choice-text">{q.choices[k]}</span></button>
+    ))}
+  </div>
+  <div class="feedback" hidden>
+    <h3 class="verdict"></h3>
+    <p>{q.explanation}</p>
+    {Object.keys(q.wrongReasons || {}).length > 0 && (
+      <>
+        <h3>ほかの選択肢が違う理由</h3>
+        <ul>{Object.entries(q.wrongReasons).map(([k, v]) => <li data-wrong-key={k}><span class="wrong-label"></span>{q.choices[k]}：{v}</li>)}</ul>
+      </>
+    )}
+    <p class="point"><strong>覚えるポイント：</strong>{q.point}</p>
+    {q.glossary?.length > 0 && (
+      <>
+        <h3>用語対応</h3>
+        <table><thead><tr><th>英語</th><th>日本語</th><th>Chromeでの訳</th></tr></thead>
+        <tbody>{q.glossary.map(g => <tr><td>{g.en}</td><td>{g.ja}</td><td>{g.chrome}</td></tr>)}</tbody></table>
+      </>
+    )}
+    {q.source?.length > 0 && (
+      <p class="meta">根拠：{q.source.map((s, i) => <>{i > 0 && '／'}{s.type === 'PMBOK' ? <em>PMBOK®ガイド</em> : s.type} {s.ref}</>)}</p>
+    )}
+    {nextHref
+      ? <a class="btn primary" href={nextHref}>{nextLabel ?? '次の問題へ'}</a>
+      : <button type="button" class="btn primary next-btn">{nextLabel ?? '次の問題へ'}</button>}
+  </div>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('.question:not([data-ready])').forEach((section) => {
+    section.dataset.ready = '1';
+    const answer: string[] = JSON.parse(section.dataset.answer || '[]');
+    const container = section.querySelector('.choices')!;
+    const buttons = [...container.querySelectorAll<HTMLButtonElement>('.choice')];
+    // Shuffle display order; labels are reassigned so label<->choice mapping stays consistent.
+    for (let i = buttons.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [buttons[i], buttons[j]] = [buttons[j], buttons[i]];
+    }
+    const labelOf = new Map<string, string>();
+    buttons.forEach((b, i) => {
+      const label = 'ABCD'[i];
+      labelOf.set(b.dataset.key!, label);
+      b.querySelector('.choice-label')!.textContent = label;
+      container.appendChild(b);
+    });
+    section.querySelectorAll<HTMLElement>('[data-wrong-key]').forEach((li) => {
+      const label = labelOf.get(li.dataset.wrongKey!);
+      if (label) li.querySelector('.wrong-label')!.textContent = `${label}. `;
+    });
+    let answered = false;
+    buttons.forEach((b) => b.addEventListener('click', () => {
+      if (answered) return;
+      answered = true;
+      const picked = b.dataset.key!;
+      const correct = answer.includes(picked);
+      buttons.forEach((btn) => {
+        if (answer.includes(btn.dataset.key!)) btn.classList.add('correct');
+        else if (btn.dataset.key === picked) btn.classList.add('wrong');
+        btn.disabled = true;
+      });
+      const correctText = answer.map((k) => {
+        const btn = buttons.find((x) => x.dataset.key === k)!;
+        return `${labelOf.get(k)}「${btn.querySelector('.choice-text')!.textContent}」`;
+      }).join('、');
+      const verdict = section.querySelector('.verdict')!;
+      verdict.textContent = correct
+        ? `正解です。正解は ${correctText} です。`
+        : `残念、不正解です。正解は ${correctText} です。`;
+      section.querySelector<HTMLElement>('.feedback')!.hidden = false;
+      section.dispatchEvent(new CustomEvent('question-answered', { bubbles: true, detail: { id: section.dataset.question, correct } }));
+    }));
+  });
+</script>

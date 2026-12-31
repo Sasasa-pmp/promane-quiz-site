@@ -9,9 +9,9 @@ import { questions } from '../data/questions';
 <a class="btn primary" href="/quiz/">クイズを始める</a>
 </div>
 <div class="card"><h2>問題一覧</h2>
-<ul>{questions.map(q => <li><a href={`/quiz/?q=${q.id}`}>{q.topic}</a> <span class="meta">（{q.domain}／{q.approach}／難易度：{q.difficulty}）</span></li>)}</ul>
+<ul>{questions.map(q => <li><a href={`/questions/${q.id}/`}>{q.id}　{q.topic}</a> <span class="meta">（{q.domain}／{q.approach}／難易度：{q.difficulty}）</span></li>)}</ul>
 </div>
 <div class="card"><h2>間違いの報告について</h2>
-<p>問題や解説に間違いを見つけたら、ぜひ教えてください。報告窓口は準備中です。受け付けるのは問題番号と指摘内容だけで、個人情報は集めません。ご指摘をもとに直し、修正履歴を残します。</p>
+<p><a href="/report/">間違いの報告</a>　<a href="/corrections/">修正履歴</a></p>
 </div>
 </Base>

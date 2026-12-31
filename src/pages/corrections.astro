@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+const corrections: { date: string; id: string; detail: string }[] = [];
+---
+<Base title="修正履歴｜つまずきから学ぶプロマネ問題集" description="問題や解説の修正履歴です。">
+<div class="card">
+<h2>修正履歴</h2>
+{corrections.length === 0
+  ? <p>まだ修正はありません。</p>
+  : <table><thead><tr><th>日付</th><th>問題番号</th><th>直した内容</th></tr></thead>
+      <tbody>{corrections.map(c => <tr><td>{c.date}</td><td>{c.id}</td><td>{c.detail}</td></tr>)}</tbody></table>}
+<table><thead><tr><th>日付</th><th>問題番号</th><th>直した内容</th></tr></thead><tbody></tbody></table>
+<p><a href="/report/">間違いの報告について</a></p>
+</div>
+</Base>

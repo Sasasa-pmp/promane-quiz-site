@@ -1,57 +1,51 @@
 ---
 import Base from '../layouts/Base.astro';
+import QuestionView from '../components/QuestionView.astro';
 import { questions } from '../data/questions';
 ---
 <Base title="PMP®試験の練習問題｜つまずきから学ぶプロマネ問題集" description="PMP®試験の論点を、身近な仕事の場面で考える非公式問題集です。">
-<div class="card" id="quiz"></div>
-<script define:vars={{ questions }}>
-const el = document.getElementById('quiz');
-let order = [...questions];
-let idx = 0, score = 0, answered = false;
-const startId = new URLSearchParams(location.search).get('q');
-if (startId) { const i = order.findIndex(q => q.id === startId); if (i > 0) { const [q] = order.splice(i,1); order.unshift(q); } }
-const shuffle = a => a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){
-  answered = false;
-  if (idx >= order.length) {
-    el.innerHTML = `<h2>結果</h2><p>${order.length}問中 <strong>${score}問</strong> 正解でした。</p>
-    <button class="btn primary" onclick="location.href='/quiz/'">もう一度挑戦する</button>
-    <a class="btn" href="/">トップへ戻る</a>`;
-    return;
-  }
-  const q = order[idx];
-  const keys = shuffle(Object.keys(q.choices));
-  const labels = ['A','B','C','D'];
-  let table = '';
-  if (q.table) table = `<table><thead><tr>${q.table.headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${q.table.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  el.innerHTML = `<p class="meta">第${idx+1}問／全${order.length}問　${esc(q.domain)}・${esc(q.approach)}・難易度：${esc(q.difficulty)}</p>
-  <p>${esc(q.stem)}</p>${table}
-  <div id="choices">${keys.map((k,i)=>`<button class="btn" data-key="${k}">${labels[i]}. ${esc(q.choices[k])}</button>`).join('')}</div>
-  <div id="feedback"></div>`;
-  el.querySelectorAll('#choices .btn').forEach(b => b.addEventListener('click', () => answer(q, b.dataset.key, keys, labels)));
-}
-function answer(q, picked, keys, labels){
-  if (answered) return; answered = true;
-  const correct = q.answer.includes(picked);
-  if (correct) score++;
-  el.querySelectorAll('#choices .btn').forEach(b => {
-    if (q.answer.includes(b.dataset.key)) b.classList.add('correct');
-    else if (b.dataset.key === picked) b.classList.add('wrong');
-    b.disabled = true;
-  });
-  const wrongs = Object.entries(q.wrongReasons || {}).map(([k,v]) => `<li>${esc(q.choices[k])}：${esc(v)}</li>`).join('');
-  const gloss = (q.glossary||[]).length ? `<h3>用語対応</h3><table><thead><tr><th>英語</th><th>日本語</th><th>Chromeでの訳</th></tr></thead><tbody>${q.glossary.map(g=>`<tr><td>${esc(g.en)}</td><td>${esc(g.ja)}</td><td>${esc(g.chrome)}</td></tr>`).join('')}</tbody></table>` : '';
-  const src = (q.source||[]).length ? `<p class="meta">根拠：${q.source.map(s=>(s.type==='PMBOK' ? '<em>PMBOK®ガイド</em>' : esc(s.type))+' '+esc(s.ref)).join('／')}</p>` : '';
-  document.getElementById('feedback').innerHTML = `
-    <h3>${correct ? '正解です' : '残念、不正解です'}</h3>
-    <p>${esc(q.explanation)}</p>
-    ${wrongs ? `<h3>ほかの選択肢が違う理由</h3><ul>${wrongs}</ul>` : ''}
-    <p class="point"><strong>覚えるポイント：</strong>${esc(q.point)}</p>
-    ${gloss}${src}
-    <button class="btn primary" id="next">${idx+1 >= order.length ? '結果を見る' : '次の問題へ'}</button>`;
-  document.getElementById('next').addEventListener('click', () => { idx++; render(); window.scrollTo(0,0); });
-}
-render();
-</script>
+  <div id="quiz">
+    {questions.map((q, i) => (
+      <div class="quiz-step" data-step-id={q.id} hidden={i !== 0}>
+        <QuestionView q={q} progress={`第${i + 1}問／全${questions.length}問`} nextLabel={i + 1 >= questions.length ? '結果を見る' : '次の問題へ'} />
+      </div>
+    ))}
+    <div class="card" id="quiz-result" hidden>
+      <h2>結果</h2>
+      <p id="quiz-score"></p>
+      <a class="btn primary" href="/quiz/">もう一度挑戦する</a>
+      <a class="btn" href="/">トップへ戻る</a>
+    </div>
+  </div>
+  <script>
+    const steps = [...document.querySelectorAll<HTMLElement>('.quiz-step')];
+    const result = document.getElementById('quiz-result')!;
+    let order = steps.map((_, i) => i);
+    const startId = new URLSearchParams(location.search).get('q');
+    if (startId) {
+      const i = steps.findIndex((s) => s.dataset.stepId === startId);
+      if (i > 0) order = [...order.slice(i), ...order.slice(0, i)];
+    }
+    let pos = 0, score = 0;
+    order.forEach((stepIdx, p) => {
+      const meta = steps[stepIdx].querySelector('.meta')!;
+      meta.firstChild!.textContent = `第${p + 1}問／全${steps.length}問　`;
+    });
+    function show() {
+      steps.forEach((s) => (s.hidden = true));
+      if (pos >= order.length) {
+        result.hidden = false;
+        document.getElementById('quiz-score')!.innerHTML = `${order.length}問中 <strong>${score}問</strong> 正解でした。`;
+      } else {
+        result.hidden = true;
+        steps[order[pos]].hidden = false;
+      }
+      window.scrollTo(0, 0);
+    }
+    document.getElementById('quiz')!.addEventListener('question-answered', (e) => {
+      if ((e as CustomEvent).detail.correct) score++;
+    });
+    document.querySelectorAll('.next-btn').forEach((b) => b.addEventListener('click', () => { pos++; show(); }));
+    show();
+  </script>
 </Base>

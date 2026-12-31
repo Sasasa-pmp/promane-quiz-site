@@ -12,3 +12,8 @@ th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}th{backgrou
 .meta{color:var(--muted);font-size:.85rem}.point{background:#fff7ed;border-left:4px solid var(--accent);padding:8px 12px;border-radius:0 8px 8px 0}
 footer.site{color:var(--muted);font-size:.85rem;padding:24px 0 40px}
 a{color:var(--accent)}
+.btn:disabled{color:var(--ink);opacity:1;-webkit-text-fill-color:var(--ink)}
+.btn.correct,.btn.wrong{color:var(--ink);font-weight:600}
+.qid{font-weight:700}
+.topic{font-size:1.15rem;margin:4px 0}
+[hidden]{display:none!important}
