@@ -10,3 +10,4 @@ PMP®試験の論点を、身近な仕事の場面で考える非公式問題集
 - `npm run build`（dist/ に静的出力）
 
 問題データは `src/data/questions.json`。statusが「確認済み」または「公開」の問題だけがビルドに含まれます。
+
