@@ -5,7 +5,7 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: 'つまずきから学ぶプロマネ問題集（非公式）',
-  url: 'https://promane-quiz-site.promane-quiz-jp.workers.dev/',
+  url: 'https://promane-quiz.com/',
   description: 'PMP®試験の論点を、身近な仕事の場面で考える非公式問題集です。',
   inLanguage: 'ja',
 };
@@ -21,6 +21,10 @@ const structuredData = {
 <div class="card"><h2>合格体験記</h2>
 <p>運営者がPMP®試験に合格するまでの勉強法を、noteに書きました。</p>
 <p><a href="https://note.com/sasasa_official/n/n61d6541b85b3" target="_blank" rel="noopener">勉強は実質8週間。PMP®試験に合格するまでにやったこと（note）</a></p>
+</div>
+<div class="card"><h2>35時間研修の講座と教材</h2>
+<p>受験申請に必要な35時間研修のルールと、運営者が実際に使った講座・教材を紹介しています。</p>
+<p><a href="/resources/">35時間の研修の講座と教材を見る</a></p>
 </div>
 <div class="card"><h2>問題一覧</h2>
 <ul>{questions.map(q => <li><a href={`/questions/${q.id}/`}>{q.id}　{q.topic}</a> <span class="meta">（{q.domain}／{q.approach}／難易度：{q.difficulty}）</span></li>)}</ul>
