@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { questions } from '../data/questions';
+---
+<Base title="PMP®試験対策の無料練習問題｜つまずきから学ぶプロマネ問題集" description="PMP®試験の論点を、身近な仕事の場面で考える非公式問題集です。">
+<div class="card">
+<p>PMP®試験の論点を、身近な仕事の場面で考える非公式問題集です。1問ずつ答えると、解説・間違いの理由・覚えるポイント・英語用語の対応（Chrome翻訳での訳も含む）が表示されます。</p>
+<p>全{questions.length}問・無料です。</p>
+<a class="btn primary" href="/quiz/">クイズを始める</a>
+</div>
+<div class="card"><h2>問題一覧</h2>
+<ul>{questions.map(q => <li><a href={`/quiz/?q=${q.id}`}>{q.topic}</a> <span class="meta">（{q.domain}／{q.approach}／難易度：{q.difficulty}）</span></li>)}</ul>
+</div>
+<div class="card"><h2>間違いの報告について</h2>
+<p>問題や解説に間違いを見つけたら、ぜひ教えてください。報告窓口は準備中です。受け付けるのは問題番号と指摘内容だけで、個人情報は集めません。ご指摘をもとに直し、修正履歴を残します。</p>
+</div>
+</Base>
