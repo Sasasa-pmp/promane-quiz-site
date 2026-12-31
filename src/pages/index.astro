@@ -18,6 +18,10 @@ const structuredData = {
 <a class="btn primary" href="/quiz/">出題モードを選んで演習する</a>
 <p><a href="/quiz/?mode=mock&n=10">模試10問</a>　<a href="/quiz/?mode=review">間違えた問題の復習</a>　<a href="/history/">学習履歴</a></p>
 </div>
+<div class="card"><h2>合格体験記</h2>
+<p>運営者がPMP®試験に合格するまでの勉強法を、noteに書きました。</p>
+<p><a href="https://note.com/sasasa_official/n/n61d6541b85b3" target="_blank" rel="noopener">勉強は実質8週間。PMP®試験に合格するまでにやったこと（note）</a></p>
+</div>
 <div class="card"><h2>問題一覧</h2>
 <ul>{questions.map(q => <li><a href={`/questions/${q.id}/`}>{q.id}　{q.topic}</a> <span class="meta">（{q.domain}／{q.approach}／難易度：{q.difficulty}）</span></li>)}</ul>
 </div>
