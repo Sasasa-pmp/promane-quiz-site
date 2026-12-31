@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://promane-quiz-site.promane-quiz-jp.workers.dev/sitemap-index.xml
+Sitemap: https://promane-quiz.com/sitemap-index.xml

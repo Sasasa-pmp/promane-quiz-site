@@ -4,5 +4,15 @@
   "workers_dev": true,
   "assets": {
     "directory": "./dist"
-  }
+  },
+  "routes": [
+    {
+      "pattern": "promane-quiz.com",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.promane-quiz.com",
+      "custom_domain": true
+    }
+  ]
 }
