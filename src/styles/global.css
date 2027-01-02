@@ -17,7 +17,7 @@ a{color:var(--accent)}
 /* ===== header ===== */
 header.site{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:28px;background:#fff;box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax)}
 .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-height:44px}
-.logo-mark{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:9px;background:var(--accent);color:#fff;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:1.25rem;flex:none}
+.logo-mark{width:44px;height:44px;border-radius:10px;flex:none}
 .logo-name{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:1.2rem;line-height:1.2}
 .logo-sub{display:block;font-family:"Noto Sans JP",sans-serif;font-weight:400;font-size:.72rem;color:var(--muted)}
 .badge{display:inline-block;background:transparent;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 8px;font-size:.75rem;font-weight:700;vertical-align:middle}

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { logoDataUri } from '../data/logo.ts';
 const { title, description, ogType = 'website', wide = false, quiz = false } = Astro.props;
 const siteName = 'プロマネプロ道場（非公式）';
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -8,7 +9,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <html lang="ja">
 <head>
 <meta charset="utf-8" />
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/webp" href={logoDataUri} />
+<link rel="apple-touch-icon" href={logoDataUri} />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="google-site-verification" content="c3NNah_ttdvBafD0B_hsjtJcs2-kwFOMh-lTgDCiKMs" />
 <meta name="google-site-verification" content="eB1deZ0d7josdQuPAMXJ2bbOmllP9CQ6jSSRl0iHFII" />
@@ -33,7 +35,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <body class={quiz ? 'quiz-active' : undefined}><div class:list={['wrap', { wide }]}>
 <header class="site">
 <a class="logo" href="/">
-  <span class="logo-mark" aria-hidden="true">道</span>
+  <img class="logo-mark" src={logoDataUri} alt="" width="44" height="44" />
   <span><span class="logo-name">プロマネプロ道場</span> <span class="badge">非公式</span>
   <span class="logo-sub">スキマ時間でPMP®対策</span></span>
 </a>
