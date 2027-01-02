@@ -9,40 +9,246 @@ const structuredData = {
   description: 'PMP®試験対策の無料問題集。2026年版ECOとPMBOK®ガイド第8版に対応し、身近な仕事の場面で考えるオリジナル練習問題を道場形式で演習できます。',
   inLanguage: 'ja',
 };
+const total = questions.length;
+const domains = [
+  { name: '人々', short: '人', share: 33, desc: 'チームづくり、対立の解決、ステークホルダーとの関わり方。', cls: 'domain-people' },
+  { name: 'プロセス', short: 'プロセス', share: 41, desc: '計画、見積り、リスク、変更の管理、価値の届け方。', cls: 'domain-process' },
+  { name: 'ビジネス環境', short: 'ビジネス環境', share: 26, desc: 'コンプライアンス、組織の変化、ビジネス上の価値。', cls: 'domain-business' },
+];
+const domainCount = (name: string) => questions.filter((q) => q.domain === name).length;
+const todayData = questions.map((q) => ({ id: q.id, domain: q.domain, approach: q.approach, difficulty: q.difficulty, stem: q.stem, choices: Object.values(q.choices) }));
+const modes = [
+  { title: '全問を順番に', desc: `全${total}問を番号順に解きます。`, href: '/quiz/?mode=all' },
+  { title: 'ランダムに', desc: '順番を混ぜて、本番に近い形で解きます。', href: '/quiz/?mode=random' },
+  { title: '模試 10問・20問', desc: '時間を意識してまとめて解き、結果を見ます。', href: null },
+  { title: '今日の復習', desc: '間違えた問題を、間隔をあけて再び出します。', href: '/quiz/?mode=due', countKey: 'due' },
+  { title: '間違えた問題', desc: '直近で間違えた問題だけを解き直します。', href: '/quiz/?mode=review', countKey: 'review' },
+  { title: 'ブックマーク', desc: '印を付けた問題だけをまとめて解きます。', href: '/quiz/?mode=bookmarks', countKey: 'bookmarks' },
+];
 ---
-<Base title="PMP®試験対策の無料問題集・練習問題｜プロマネプロ道場" description="PMP®試験対策の無料問題集。2026年版ECOとPMBOK®ガイド第8版に対応し、身近な仕事の場面で考えるオリジナル練習問題を道場形式で演習できます。">
+<Base wide title="PMP®試験対策の無料問題集・練習問題｜プロマネプロ道場" description="PMP®試験対策の無料問題集。2026年版ECOとPMBOK®ガイド第8版に対応し、身近な仕事の場面で考えるオリジナル練習問題を道場形式で演習できます。">
 <script type="application/ld+json" slot="head" set:html={JSON.stringify(structuredData)} />
-<div class="card">
-<h2>PMP®試験対策の無料問題集</h2>
-<p>プロマネプロ道場は、PMP®試験の論点を身近な仕事の場面で考える非公式の問題集です。練習問題を道場形式で繰り返し解きながら、弱点と復習のタイミングを確認できます。1問ずつ答えると、解説・間違いの理由・覚えるポイント・英語用語の対応（Chrome翻訳での訳も含む）が表示されます。</p>
-<p>全{questions.length}問・無料です。</p>
-<a class="btn primary" href="/quiz/">出題モードを選んで演習する</a>
-<p><a href="/quiz/?mode=mock&n=10">模試10問</a>　<a href="/quiz/?mode=due">今日の復習キュー</a>　<a href="/history/">弱点ダッシュボード</a></p>
-</div>
-<div class="card">
-<h2>最新の試験への対応</h2>
-<p><span class="badge">2027年1月2日更新</span></p>
-<ul>
-<li><strong>2026年版の試験内容（ECO）に対応：</strong>2026年7月に更新された試験の分野配分（人々33％・プロセス41％・ビジネス環境26％）に合わせて問題を作っています。現在の60問は人々20問・プロセス24問・ビジネス環境16問です。</li>
-<li><strong><em>PMBOK®ガイド</em>第8版で根拠を確認：</strong>用語は第8版日本語版の表記にそろえ、解説の根拠を確認しています。各問題の下に根拠を表示します。</li>
-<li><strong>新しい論点も収録：</strong>AIの利用とデータの保護（q025）、持続可能性を要求事項に入れる（q042）など、更新で重みが増したテーマの問題があります。</li>
-<li><strong>毎週更新：</strong>週10問ペースで問題を追加し、既存問題の選択肢や解説も見直しています。</li>
-</ul>
-<p class="meta">問題はすべてオリジナルです。本番試験や公式教材の問題は使用していません。</p>
-<p><a href="/updates/">更新履歴を見る</a></p>
-</div>
-<div class="card"><h2>合格体験記</h2>
-<p>運営者がPMP®試験に合格するまでの勉強法を、noteに書きました。</p>
-<p><a href="https://note.com/sasasa_official/n/n61d6541b85b3" target="_blank" rel="noopener">勉強は実質8週間。PMP®試験に合格するまでにやったこと（note）</a></p>
-</div>
-<div class="card"><h2>35時間研修の講座と教材</h2>
-<p>受験申請に必要な35時間研修のルールと、運営者が実際に使った講座・教材を紹介しています。</p>
-<p><a href="/resources/">35時間の研修の講座と教材を見る</a></p>
-</div>
-<div class="card"><h2>問題一覧</h2>
-<ul>{questions.map(q => <li><a href={`/questions/${q.id}/`}>{q.id}　{q.topic}</a> <span class="meta">（{q.domain}／{q.approach}／難易度：{q.difficulty}）</span></li>)}</ul>
-</div>
-<div class="card"><h2>間違いの報告について</h2>
-<p><a href="/report/">間違いの報告</a>　<a href="/corrections/">修正履歴</a></p>
-</div>
+
+<section class="hero">
+  <div>
+    <p class="subtitle">スキマ時間でPMP®対策</p>
+    <h1>つまずきやすい論点を、<br />仕事や家事、移動の<br />スキマ時間で稽古する。</h1>
+    <p class="lead">PMP®試験の論点を、オリジナルの練習問題で繰り返し解く非公式の問題集です。1問ごとに、解説・間違いの理由・覚えるポイント・英語の用語が出ます。登録はいりません。</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="/quiz/?mode=random">今すぐ1問解く</a>
+      <a class="btn" href="/quiz/?mode=mock&n=10">模試10問に挑戦</a>
+    </div>
+    <ul class="hero-tags">
+      <li>全{total}問・無料</li>
+      <li>毎週10問ずつ追加</li>
+      <li>2026年の試験内容・<em>PMBOK®ガイド</em>第8版に対応</li>
+    </ul>
+  </div>
+  <div class="card today-card" id="today-card">
+    <div class="today-head"><h2>今日の1問</h2><span class="meta" id="today-id"></span></div>
+    <div class="q-tags" id="today-tags" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    <p class="stem" id="today-stem">読み込み中…</p>
+    <div class="today-choices" id="today-choices"></div>
+  </div>
+</section>
+
+<section class="record-band" aria-label="あなたの稽古の記録">
+  <h2>あなたの稽古の記録</h2>
+  <div id="record-body"><p class="record-empty">読み込み中…</p></div>
+  <p class="meta" style="color:#C9C4CE;margin:12px 0 0">この端末のブラウザだけに保存しています</p>
+</section>
+
+<section class="section">
+  <h2>分野から選ぶ</h2>
+  <p class="section-lead">問題数の割合は、本番の配分（2026年の試験内容）に合わせています。</p>
+  <div class="domain-grid">
+    {domains.map((d) => (
+      <div class="domain-card" data-domain={d.name}>
+        <h3>{d.short} <span class="share">本番 {d.share}%</span></h3>
+        <p style="margin:0">{d.desc}</p>
+        <div class="bar-track" data-domain-bar hidden aria-hidden="true"><div class="bar-fill" style="width:0%"></div></div>
+        <p class="meta" data-domain-stat>{domainCount(d.name)}問</p>
+        <a class="btn" href={`/quiz/?mode=domain&value=${encodeURIComponent(d.name)}`}>解く →</a>
+      </div>
+    ))}
+  </div>
+</section>
+
+<section class="section">
+  <h2>解き方を選ぶ</h2>
+  <div class="mode-cards">
+    {modes.map((m) => m.href ? (
+      <a class="mode-card" href={m.href}>
+        <h3>{m.title}{m.countKey && <span data-count={m.countKey}></span>}</h3>
+        <p>{m.desc}</p>
+        <span class="go">始める →</span>
+      </a>
+    ) : (
+      <div class="mode-card">
+        <h3>{m.title}</h3>
+        <p>{m.desc}</p>
+        <div class="mode-links">
+          <a class="btn" href="/quiz/?mode=mock&n=10">10問</a>
+          <a class="btn" href="/quiz/?mode=mock&n=20">20問</a>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<section class="section">
+  <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <h2 style="margin:0">問題の一覧</h2>
+    <div class="filter-row" style="margin:0 0 0 auto" role="group" aria-label="分野で絞り込む">
+      <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">すべて</button>
+      {domains.map((d) => <button type="button" class="filter-btn" data-filter={d.name} aria-pressed="false">{d.short}</button>)}
+    </div>
+  </div>
+  <ul class="q-list" id="q-list" style="margin-top:14px">
+    {questions.map((q) => (
+      <li data-domain={q.domain} data-qid={q.id}>
+        <a href={`/questions/${q.id}/`}>
+          <span class="qid">{q.id}</span>
+          <span class="q-topic">{q.topic}</span>
+          <span class:list={['tag', domains.find((d) => d.name === q.domain)?.cls]}>{domains.find((d) => d.name === q.domain)?.short}</span>
+          <span class="tag">{q.approach}</span>
+          <span class="q-meta">難易度：{q.difficulty}</span>
+          <span class="q-status" data-status>未回答</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <p class="meta" id="q-list-count">表示しているのは{total}問です</p>
+</section>
+
+<section class="section">
+  <div class="card">
+    <h2>最新の試験への対応</h2>
+    <p><span class="badge">2027年1月2日更新</span></p>
+    <ul>
+      <li><strong>2026年版の試験内容（ECO）に対応：</strong>2026年7月に更新された試験の分野配分（人々33％・プロセス41％・ビジネス環境26％）に合わせて問題を作っています。現在の{total}問は人々{domainCount('人々')}問・プロセス{domainCount('プロセス')}問・ビジネス環境{domainCount('ビジネス環境')}問です。</li>
+      <li><strong><em>PMBOK®ガイド</em>第8版で根拠を確認：</strong>用語は第8版日本語版の表記にそろえ、解説の根拠を確認しています。各問題の下に根拠を表示します。</li>
+      <li><strong>新しい論点も収録：</strong>AIの利用とデータの保護（q025）、持続可能性を要求事項に入れる（q042）など、更新で重みが増したテーマの問題があります。</li>
+      <li><strong>毎週更新：</strong>週10問ペースで問題を追加し、既存問題の選択肢や解説も見直しています。</li>
+    </ul>
+    <p class="meta">問題はすべてオリジナルです。本番試験や公式教材の問題は使用していません。</p>
+    <p><a href="/updates/">更新履歴を見る</a></p>
+  </div>
+  <div class="card"><h2>合格体験記</h2>
+    <p>運営者がPMP®試験に合格するまでの勉強法を、noteに書きました。</p>
+    <p><a href="https://note.com/sasasa_official/n/n61d6541b85b3" target="_blank" rel="noopener">勉強は実質8週間。PMP®試験に合格するまでにやったこと（note）</a></p>
+  </div>
+  <div class="card"><h2>35時間研修の講座と教材</h2>
+    <p>受験申請に必要な35時間研修のルールと、運営者が実際に使った講座・教材を紹介しています。</p>
+    <p><a href="/resources/">35時間の研修の講座と教材を見る</a></p>
+  </div>
+  <div class="card"><h2>間違いの報告について</h2>
+    <p><a href="/report/">間違いの報告</a>　<a href="/corrections/">修正履歴</a></p>
+  </div>
+</section>
+
+<script define:vars={{ todayData, total }}>
+  const HISTORY_KEY = 'promane-quiz-history-v1';
+  const BOOKMARK_KEY = 'promane-quiz-bookmarks-v1';
+  const readList = (key) => { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const history = readList(HISTORY_KEY).filter((h) => h && h.id);
+  const validIds = new Set(todayData.map((q) => q.id));
+
+  // 今日の1問: 日付（ローカル）から決める
+  const now = new Date();
+  const dayIndex = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+  const today = todayData[((dayIndex % todayData.length) + todayData.length) % todayData.length];
+  document.getElementById('today-id').textContent = today.id;
+  const domainCls = today.domain === '人々' ? 'domain-people' : today.domain === 'プロセス' ? 'domain-process' : 'domain-business';
+  const domainShort = today.domain === '人々' ? '人' : today.domain;
+  document.getElementById('today-tags').innerHTML =
+    `<span class="tag ${domainCls}">${esc(domainShort)}</span><span class="tag">${esc(today.approach)}</span><span class="tag">難易度：${esc(today.difficulty)}</span>`;
+  document.getElementById('today-stem').textContent = today.stem;
+  document.getElementById('today-choices').innerHTML = today.choices.map((c, i) =>
+    `<a href="/questions/${today.id}/"><span class="choice-label">${'ABCD'[i]}</span><span>${esc(c)}</span></a>`).join('');
+
+  // 復習キュー（quiz.astro / history.astro と同じ計算）
+  const dueIds = () => {
+    const intervals = [1, 3, 7, 14, 30];
+    const day = 24 * 60 * 60 * 1000;
+    const queue = new Map();
+    [...history].filter((h) => validIds.has(h.id))
+      .sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime())
+      .forEach((h) => {
+        const at = new Date(h.at).getTime();
+        if (!Number.isFinite(at)) return;
+        if (!h.correct) queue.set(h.id, { stage: 0, dueAt: at + intervals[0] * day });
+        else if (queue.has(h.id)) {
+          const nextStage = queue.get(h.id).stage + 1;
+          if (nextStage >= intervals.length) queue.delete(h.id);
+          else queue.set(h.id, { stage: nextStage, dueAt: at + intervals[nextStage] * day });
+        }
+      });
+    return [...queue.entries()].filter(([, q]) => q.dueAt <= Date.now()).map(([id]) => id);
+  };
+  const latest = new Map();
+  history.forEach((h) => latest.set(h.id, !!h.correct));
+  const wrongCount = [...latest.entries()].filter(([id, ok]) => !ok && validIds.has(id)).length;
+  const bookmarkCount = readList(BOOKMARK_KEY).filter((id) => validIds.has(id)).length;
+  const due = dueIds();
+  const counts = { due: due.length, review: wrongCount, bookmarks: bookmarkCount };
+  document.querySelectorAll('[data-count]').forEach((el) => { el.textContent = `（${counts[el.dataset.count]}問）`; });
+
+  // 稽古の記録
+  const recordBody = document.getElementById('record-body');
+  if (!history.length) {
+    recordBody.innerHTML = '<p class="record-empty">まだ記録はありません。1問解くとここに出ます</p>';
+  } else {
+    const days = new Set(history.map((h) => {
+      const d = new Date(h.at);
+      return Number.isFinite(d.getTime()) ? `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}` : null;
+    }).filter(Boolean));
+    let streak = 0;
+    const cursor = new Date(); cursor.setHours(0, 0, 0, 0);
+    if (!days.has(`${cursor.getFullYear()}-${cursor.getMonth()}-${cursor.getDate()}`)) cursor.setDate(cursor.getDate() - 1);
+    while (days.has(`${cursor.getFullYear()}-${cursor.getMonth()}-${cursor.getDate()}`)) { streak++; cursor.setDate(cursor.getDate() - 1); }
+    const correctUnique = new Set(history.filter((h) => h.correct && validIds.has(h.id)).map((h) => h.id)).size;
+    recordBody.innerHTML = `<div class="record-stats">
+      <div class="record-stat"><span>続けて解いた日数</span><strong>${streak}<small> 日</small></strong></div>
+      <div class="record-stat"><span>正解した問題</span><strong>${correctUnique}<small> / ${total}問</small></strong></div>
+      <div class="record-stat"><span>今日の復習</span><strong>${due.length}<small> 問</small></strong></div>
+      <a class="btn primary" href="/quiz/?mode=due">復習を始める</a>
+    </div>`;
+  }
+
+  // 分野カードの正答率
+  document.querySelectorAll('.domain-card').forEach((card) => {
+    const name = card.dataset.domain;
+    const rows = history.filter((h) => h.domain === name);
+    const count = todayData.filter((q) => q.domain === name).length;
+    const stat = card.querySelector('[data-domain-stat]');
+    if (!rows.length) { stat.textContent = `${count}問 ・ 正答率 —`; return; }
+    const ok = rows.filter((h) => h.correct).length;
+    const rate = Math.round((ok / rows.length) * 100);
+    const bar = card.querySelector('[data-domain-bar]');
+    bar.hidden = false;
+    bar.querySelector('.bar-fill').style.width = `${rate}%`;
+    stat.textContent = `${count}問 ・ 正答率${rate}%`;
+  });
+
+  // 問題一覧の状態と絞り込み
+  document.querySelectorAll('#q-list li').forEach((li) => {
+    const el = li.querySelector('[data-status]');
+    if (!latest.has(li.dataset.qid)) return;
+    if (latest.get(li.dataset.qid)) { el.textContent = '正解'; el.classList.add('ok'); }
+    else { el.textContent = '不正解'; el.classList.add('ng'); }
+  });
+  const filterBtns = [...document.querySelectorAll('.filter-btn')];
+  filterBtns.forEach((btn) => btn.addEventListener('click', () => {
+    filterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    let shown = 0;
+    document.querySelectorAll('#q-list li').forEach((li) => {
+      const show = btn.dataset.filter === 'all' || li.dataset.domain === btn.dataset.filter;
+      li.hidden = !show;
+      if (show) shown++;
+    });
+    document.getElementById('q-list-count').textContent = `表示しているのは${shown}問です`;
+  }));
+</script>
 </Base>

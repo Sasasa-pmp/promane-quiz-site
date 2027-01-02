@@ -1,44 +1,82 @@
 ---
 import type { Question } from '../data/questions';
-interface Props { q: Question; progress?: string; nextHref?: string; nextLabel?: string; }
-const { q, progress, nextHref, nextLabel } = Astro.props;
+interface Props { q: Question; progress?: string; progressPct?: number; modeName?: string; nextHref?: string; nextLabel?: string; }
+const { q, progress, progressPct = 0, modeName, nextHref, nextLabel } = Astro.props;
 const keys = Object.keys(q.choices);
 const labels = ['A','B','C','D'];
+const domainClass = q.domain === '人々' ? 'domain-people' : q.domain === 'プロセス' ? 'domain-process' : 'domain-business';
+const bookmarkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>';
 ---
-<section class="card question" data-question={q.id} data-domain={q.domain} data-approach={q.approach} data-answer={JSON.stringify(q.answer)}>
-  <p class="meta">{progress && <span class="progress">{progress}　</span>}<span class="qid">{q.id}</span>　{q.domain}・{q.approach}・難易度：{q.difficulty}</p>
-  <button type="button" class="btn bookmark-btn" aria-pressed="false">☆ ブックマークする</button>
-  <h2 class="topic">{q.topic}</h2>
-  <p>{q.stem}</p>
-  {q.table && (
-    <table><thead><tr>{q.table.headers.map(h => <th>{h}</th>)}</tr></thead>
-    <tbody>{q.table.rows.map(r => <tr>{r.map(c => <td>{c}</td>)}</tr>)}</tbody></table>
-  )}
-  <div class="choices">
+<section class="question" data-question={q.id} data-topic={q.topic} data-domain={q.domain} data-approach={q.approach} data-answer={JSON.stringify(q.answer)}>
+  <div class="q-topbar">
+    <a class="close-btn" href="/" aria-label="閉じてトップへ戻る">×</a>
+    <span class="q-topbar-progress">{modeName ? `${modeName} ` : ''}{progress ?? ''}</span>
+    <button type="button" class="bookmark-icon-btn" aria-pressed="false" aria-label="ブックマーク" set:html={bookmarkIcon}></button>
+  </div>
+  <div class="q-progress-row">
+    {modeName && <span class="q-mode-name">{modeName}</span>}
+    <span class="q-progress-label progress">{progress ?? ''}</span>
+    <div class="q-progress-track" aria-hidden="true"><div class="q-progress-fill" style={`width:${progressPct}%`}></div></div>
+  </div>
+  <div class="q-tags">
+    <span class="tag accent qid">{q.id}</span>
+    <span class:list={['tag', domainClass]}>{q.domain === '人々' ? '人' : q.domain}</span>
+    <span class="tag">{q.approach}</span>
+    <span class="tag">難易度：{q.difficulty}</span>
+    <span class="spacer"></span>
+    <button type="button" class="btn bookmark-btn" aria-pressed="false"><Fragment set:html={bookmarkIcon} /><span class="bookmark-label">ブックマーク</span></button>
+  </div>
+  <div class="stem-card">
+    <p class="stem">{q.stem}</p>
+    {q.table && (
+      <table><thead><tr>{q.table.headers.map(h => <th>{h}</th>)}</tr></thead>
+      <tbody>{q.table.rows.map(r => <tr>{r.map(c => <td>{c}</td>)}</tr>)}</tbody></table>
+    )}
+  </div>
+  <div class="choices" role="group" aria-label="選択肢">
     {keys.map((k, i) => (
-      <button type="button" class="btn choice" data-key={k}><span class="choice-label">{labels[i]}</span>. <span class="choice-text">{q.choices[k]}</span></button>
+      <button type="button" class="btn choice" data-key={k} aria-pressed="false"><span class="choice-label">{labels[i]}</span><span class="choice-text">{q.choices[k]}</span></button>
     ))}
   </div>
+  <div class="answer-row">
+    <button type="button" class="btn primary answer-btn" disabled>選択肢を選んでください</button>
+  </div>
   <div class="feedback" hidden>
-    <h3 class="verdict"></h3>
-    <p>{q.explanation}</p>
+    <div class="fb-card result-card">
+      <h3 class="verdict"></h3>
+      <p class="result-topic"></p>
+    </div>
+    <div class="fb-card">
+      <h3>解説</h3>
+      <p>{q.explanation}</p>
+    </div>
     {Object.keys(q.wrongReasons || {}).length > 0 && (
-      <>
+      <div class="fb-card">
         <h3>ほかの選択肢が違う理由</h3>
-        <ul>{Object.entries(q.wrongReasons).map(([k, v]) => <li data-wrong-key={k}><span class="wrong-label"></span>{q.choices[k]}：{v}</li>)}</ul>
-      </>
+        <ul>{Object.entries(q.wrongReasons).map(([k, v]) => <li data-wrong-key={k}><span class="wrong-label"></span>{v}</li>)}</ul>
+      </div>
     )}
-    <p class="point"><strong>覚えるポイント：</strong>{q.point}</p>
-    {q.glossary?.length > 0 && (
-      <>
-        <h3>用語対応</h3>
-        <table><thead><tr><th>英語</th><th>日本語</th><th>Chromeでの訳</th></tr></thead>
-        <tbody>{q.glossary.map(g => <tr><td>{g.en}</td><td>{g.ja}</td><td>{g.chrome}</td></tr>)}</tbody></table>
-      </>
-    )}
+    <div class="fb-two">
+      <div class="fb-card point-card">
+        <h3>覚えるポイント</h3>
+        <p>{q.point}</p>
+      </div>
+      {q.glossary?.length > 0 && (
+        <div class="fb-card">
+          <h3>英語の用語</h3>
+          <table><thead><tr><th>英語</th><th>日本語</th><th>Chromeでの訳</th></tr></thead>
+          <tbody>{q.glossary.map(g => <tr><td>{g.en}</td><td>{g.ja}</td><td>{g.chrome}</td></tr>)}</tbody></table>
+        </div>
+      )}
+    </div>
     {q.source?.length > 0 && (
       <p class="meta">根拠：{q.source.map((s, i) => <>{i > 0 && '／'}{s.type === 'PMBOK' ? <em>PMBOK®ガイド</em> : s.type} {s.ref}</>)}</p>
     )}
+  </div>
+  <div class="q-actions" hidden>
+    <a class="report-link" href="/report/">この問題の誤りを報告</a>
+    <span class="spacer"></span>
+    <button type="button" class="btn retry-btn">もう一度解く</button>
     {nextHref
       ? <a class="btn primary" href={nextHref}>{nextLabel ?? '次の問題へ'}</a>
       : <button type="button" class="btn primary next-btn">{nextLabel ?? '次の問題へ'}</button>}
@@ -50,21 +88,27 @@ const labels = ['A','B','C','D'];
     const HISTORY_KEY = 'promane-quiz-history-v1';
     const BOOKMARK_KEY = 'promane-quiz-bookmarks-v1';
     const readList = (key: string): any[] => { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
-    const bookmarkBtn = section.querySelector<HTMLButtonElement>('.bookmark-btn')!;
+
+    // bookmark (desktop button + mobile icon stay in sync)
+    const bookmarkBtns = [...section.querySelectorAll<HTMLButtonElement>('.bookmark-btn, .bookmark-icon-btn')];
     const renderBookmark = () => {
       const on = readList(BOOKMARK_KEY).includes(section.dataset.question);
-      bookmarkBtn.textContent = on ? '★ ブックマーク済み（押すと外す）' : '☆ ブックマークする';
-      bookmarkBtn.setAttribute('aria-pressed', String(on));
-      bookmarkBtn.classList.toggle('bookmarked', on);
+      bookmarkBtns.forEach((b) => {
+        b.setAttribute('aria-pressed', String(on));
+        b.classList.toggle('bookmarked', on);
+        const label = b.querySelector('.bookmark-label');
+        if (label) label.textContent = on ? 'ブックマーク済み' : 'ブックマーク';
+      });
     };
-    bookmarkBtn.addEventListener('click', () => {
+    bookmarkBtns.forEach((b) => b.addEventListener('click', () => {
       const list = readList(BOOKMARK_KEY);
       const id = section.dataset.question!;
       const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
       try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(next)); } catch {}
       renderBookmark();
-    });
+    }));
     renderBookmark();
+
     const answer: string[] = JSON.parse(section.dataset.answer || '[]');
     const container = section.querySelector('.choices')!;
     const buttons = [...container.querySelectorAll<HTMLButtonElement>('.choice')];
@@ -82,34 +126,82 @@ const labels = ['A','B','C','D'];
     });
     section.querySelectorAll<HTMLElement>('[data-wrong-key]').forEach((li) => {
       const label = labelOf.get(li.dataset.wrongKey!);
-      if (label) li.querySelector('.wrong-label')!.textContent = `${label}. `;
+      if (label) li.querySelector('.wrong-label')!.textContent = `${label}：`;
     });
+
+    const answerBtn = section.querySelector<HTMLButtonElement>('.answer-btn')!;
+    const feedback = section.querySelector<HTMLElement>('.feedback')!;
+    const actions = section.querySelector<HTMLElement>('.q-actions')!;
+    let selected: HTMLButtonElement | null = null;
     let answered = false;
+
     buttons.forEach((b) => b.addEventListener('click', () => {
       if (answered) return;
+      selected = b;
+      buttons.forEach((x) => { x.classList.toggle('selected', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+      answerBtn.disabled = false;
+      answerBtn.textContent = `${labelOf.get(b.dataset.key!)} で回答する`;
+    }));
+
+    answerBtn.addEventListener('click', () => {
+      if (answered || !selected) return;
       answered = true;
-      const picked = b.dataset.key!;
+      const picked = selected.dataset.key!;
       const correct = answer.includes(picked);
       buttons.forEach((btn) => {
-        if (answer.includes(btn.dataset.key!)) btn.classList.add('correct');
-        else if (btn.dataset.key === picked) btn.classList.add('wrong');
         btn.disabled = true;
+        btn.classList.remove('selected');
+        if (answer.includes(btn.dataset.key!)) {
+          btn.classList.add('correct');
+          const tag = document.createElement('span');
+          tag.className = 'choice-tag ok';
+          tag.textContent = '正解';
+          btn.appendChild(tag);
+        } else if (btn.dataset.key === picked) {
+          btn.classList.add('wrong');
+          const tag = document.createElement('span');
+          tag.className = 'choice-tag ng';
+          tag.textContent = 'あなたの答え';
+          btn.appendChild(tag);
+        }
       });
-      const correctText = answer.map((k) => {
-        const btn = buttons.find((x) => x.dataset.key === k)!;
-        return `${labelOf.get(k)}『${btn.querySelector('.choice-text')!.textContent}』`;
-      }).join('、');
-      const verdict = section.querySelector('.verdict')!;
-      verdict.textContent = correct
-        ? `正解です。正解は ${correctText} です。`
-        : `残念、不正解です。正解は ${correctText} です。`;
-      section.querySelector<HTMLElement>('.feedback')!.hidden = false;
+      const correctLabels = answer.map((k) => labelOf.get(k)).join('・');
+      const resultCard = section.querySelector<HTMLElement>('.result-card')!;
+      resultCard.classList.toggle('ok', correct);
+      resultCard.classList.toggle('ng', !correct);
+      section.querySelector('.verdict')!.textContent = correct ? '正解です' : '不正解です';
+      section.querySelector('.result-topic')!.textContent =
+        `正解は ${correctLabels} です。論点：${section.dataset.topic ?? ''}`;
+      feedback.hidden = false;
+      actions.hidden = false;
+      answerBtn.closest<HTMLElement>('.answer-row')!.hidden = true;
+      document.body.classList.add('answered');
       try {
         const history = readList(HISTORY_KEY);
         history.push({ id: section.dataset.question, correct, at: new Date().toISOString(), domain: section.dataset.domain, approach: section.dataset.approach });
         localStorage.setItem(HISTORY_KEY, JSON.stringify(history.slice(-1000)));
       } catch {}
       section.dispatchEvent(new CustomEvent('question-answered', { bubbles: true, detail: { id: section.dataset.question, correct } }));
-    }));
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    section.querySelector<HTMLButtonElement>('.retry-btn')!.addEventListener('click', () => {
+      answered = false;
+      selected = null;
+      buttons.forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove('correct', 'wrong', 'selected');
+        btn.setAttribute('aria-pressed', 'false');
+        btn.querySelector('.choice-tag')?.remove();
+      });
+      feedback.hidden = true;
+      actions.hidden = true;
+      const row = answerBtn.closest<HTMLElement>('.answer-row')!;
+      row.hidden = false;
+      answerBtn.disabled = true;
+      answerBtn.textContent = '選択肢を選んでください';
+      document.body.classList.remove('answered');
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   });
 </script>

@@ -38,10 +38,9 @@ const count = (fn: (q: (typeof questions)[number]) => boolean) => questions.filt
   </div>
 
   <div id="quiz" hidden>
-    <p class="meta" id="quiz-mode-label"></p>
     {questions.map((q, i) => (
       <div class="quiz-step" data-step-id={q.id} data-domain={q.domain} data-approach={q.approach} hidden>
-        <QuestionView q={q} progress={`第${i + 1}問／全${questions.length}問`} />
+        <QuestionView q={q} progress={`${i + 1} / ${questions.length}`} progressPct={((i + 1) / questions.length) * 100} />
       </div>
     ))}
     <div class="card" id="quiz-empty" hidden>
@@ -104,31 +103,47 @@ const count = (fn: (q: (typeof questions)[number]) => boolean) => questions.filt
       const shuffle = (arr: HTMLElement[]): HTMLElement[] => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
       let order: HTMLElement[] = steps;
       let label = '全問';
+      let shortLabel = '全問';
       let emptyText = '';
       if (startId && byId.has(startId)) {
         const i = steps.findIndex((s) => s.dataset.stepId === startId);
         order = [...steps.slice(i), ...steps.slice(0, i)];
-        label = `${startId} から全問`;
-      } else if (mode === 'random') { order = shuffle(steps); label = 'ランダム出題'; }
-      else if (mode === 'domain') { const v = params.get('value') || ''; order = steps.filter((s) => s.dataset.domain === v); label = `分野別：${v}`; }
-      else if (mode === 'approach') { const v = params.get('value') || ''; order = steps.filter((s) => s.dataset.approach === v); label = `アプローチ別：${v}`; }
-      else if (mode === 'mock') { const n = Math.min(Number(params.get('n')) || 10, steps.length); order = shuffle(steps).slice(0, n); label = `模試モード（${n}問）`; }
-      else if (mode === 'due') { order = dueIds().map((id) => byId.get(id)!); label = '今日の復習キュー'; emptyText = '今日の復習はありません。弱点ダッシュボードで次回の予定を確認できます。'; }
-      else if (mode === 'review') { order = wrongIds().map((id) => byId.get(id)!); label = '間違えた問題の復習'; emptyText = '直近の回答で間違えた問題はありません。まず問題を解いてみてください。'; }
-      else if (mode === 'bookmarks') { order = bookmarkIds().map((id) => byId.get(id)!); label = 'ブックマーク'; emptyText = 'ブックマークした問題はまだありません。問題ページやクイズの「ブックマークする」から追加できます。'; }
-      document.getElementById('quiz-mode-label')!.textContent = `${label}　全${order.length}問`;
+        label = `${startId} から全問`; shortLabel = '全問';
+      } else if (mode === 'random') { order = shuffle(steps); label = 'ランダム出題'; shortLabel = 'ランダム'; }
+      else if (mode === 'domain') { const v = params.get('value') || ''; order = steps.filter((s) => s.dataset.domain === v); label = `分野別：${v}`; shortLabel = v; }
+      else if (mode === 'approach') { const v = params.get('value') || ''; order = steps.filter((s) => s.dataset.approach === v); label = `アプローチ別：${v}`; shortLabel = v; }
+      else if (mode === 'mock') { const n = Math.min(Number(params.get('n')) || 10, steps.length); order = shuffle(steps).slice(0, n); label = `模試モード（${n}問）`; shortLabel = '模試'; }
+      else if (mode === 'due') { order = dueIds().map((id) => byId.get(id)!); label = '今日の復習キュー'; shortLabel = '復習'; emptyText = '今日の復習はありません。弱点ダッシュボードで次回の予定を確認できます。'; }
+      else if (mode === 'review') { order = wrongIds().map((id) => byId.get(id)!); label = '間違えた問題の復習'; shortLabel = '復習'; emptyText = '直近の回答で間違えた問題はありません。まず問題を解いてみてください。'; }
+      else if (mode === 'bookmarks') { order = bookmarkIds().map((id) => byId.get(id)!); label = 'ブックマーク'; shortLabel = 'ブックマーク'; emptyText = 'ブックマークした問題はまだありません。問題ページやクイズの「ブックマークする」から追加できます。'; }
+      document.body.classList.add('quiz-active');
 
       const result = document.getElementById('quiz-result')!;
       let pos = 0;
       const answers: { domain: string; correct: boolean }[] = [];
       order.forEach((step, p) => {
         const prog = step.querySelector('.progress');
-        if (prog) prog.textContent = `第${p + 1}問／全${order.length}問　`;
+        if (prog) prog.textContent = `${p + 1} / ${order.length}`;
+        const topProg = step.querySelector('.q-topbar-progress');
+        if (topProg) topProg.textContent = `${shortLabel} ${p + 1} / ${order.length}`;
+        const modeName = step.querySelector('.q-mode-name');
+        if (modeName) modeName.textContent = label;
+        else {
+          const row = step.querySelector('.q-progress-row');
+          const span = document.createElement('span');
+          span.className = 'q-mode-name';
+          span.textContent = label;
+          row?.prepend(span);
+        }
+        const fill = step.querySelector<HTMLElement>('.q-progress-fill');
+        if (fill) fill.style.width = `${order.length ? ((p + 1) / order.length) * 100 : 0}%`;
         const next = step.querySelector('.next-btn');
         if (next) next.textContent = p + 1 >= order.length ? '結果を見る' : '次の問題へ';
       });
       function show() {
         steps.forEach((s) => (s.hidden = true));
+        document.body.classList.remove('answered');
+        document.body.classList.toggle('quiz-active', order.length > 0 && pos < order.length);
         if (order.length === 0) {
           document.getElementById('quiz-empty')!.hidden = false;
           document.getElementById('quiz-empty-text')!.textContent = emptyText || '条件に合う問題がありません。';

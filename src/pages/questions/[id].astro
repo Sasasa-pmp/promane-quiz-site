@@ -3,13 +3,13 @@ import Base from '../../layouts/Base.astro';
 import QuestionView from '../../components/QuestionView.astro';
 import { questions } from '../../data/questions';
 export function getStaticPaths() {
-  return questions.map((q, i) => ({ params: { id: q.id }, props: { q, next: questions[i + 1] ?? null } }));
+  return questions.map((q, i) => ({ params: { id: q.id }, props: { q, index: i, next: questions[i + 1] ?? null } }));
 }
-const { q, next } = Astro.props;
+const { q, index, next } = Astro.props;
 const title = `PMP®試験の練習問題：${q.topic}｜プロマネプロ道場`;
 const description = `${q.id} ${q.topic}。${q.stem}`.slice(0, 140);
 ---
-<Base title={title} description={description}>
-  <QuestionView q={q} nextHref={next ? `/questions/${next.id}/` : '/'} nextLabel={next ? `次の問題（${next.id}）へ` : 'トップへ戻る'} />
-  <p><a href="/">問題一覧へ戻る</a>　<a href="/report/">間違いを報告する</a></p>
+<Base quiz title={title} description={description}>
+  <QuestionView q={q} modeName="練習問題" progress={`${index + 1} / ${questions.length}`} progressPct={((index + 1) / questions.length) * 100} nextHref={next ? `/questions/${next.id}/` : '/'} nextLabel={next ? '次の問題へ' : 'トップへ戻る'} />
+  <p><a href="/">問題一覧へ戻る</a></p>
 </Base>
