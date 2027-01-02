@@ -6,7 +6,7 @@ export function getStaticPaths() {
   return questions.map((q, i) => ({ params: { id: q.id }, props: { q, next: questions[i + 1] ?? null } }));
 }
 const { q, next } = Astro.props;
-const title = `PMP®試験の練習問題：${q.topic}｜つまずきから学ぶプロマネ問題集`;
+const title = `PMP®試験の練習問題：${q.topic}｜プロマネプロ道場`;
 const description = `${q.id} ${q.topic}。${q.stem}`.slice(0, 140);
 ---
 <Base title={title} description={description}>

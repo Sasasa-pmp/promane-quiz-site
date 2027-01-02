@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { questions } from '../data/questions';
 const meta = Object.fromEntries(questions.map((q) => [q.id, { topic: q.topic, domain: q.domain, approach: q.approach }]));
 ---
-<Base title="学習履歴｜つまずきから学ぶプロマネ問題集" description="解いた問題数と正答率（全体・分野別）、間違えた問題とブックマークの一覧です。記録はブラウザ内にだけ保存されます。">
+<Base title="学習履歴｜プロマネプロ道場" description="解いた問題数と正答率（全体・分野別）、間違えた問題とブックマークの一覧です。記録はブラウザ内にだけ保存されます。">
   <div class="card">
     <h2>学習履歴</h2>
     <p class="meta">記録はこのブラウザ内（localStorage）にだけ保存され、サーバーには送られません。ブラウザのデータを消すと記録も消えます。</p>
